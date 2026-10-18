@@ -119,7 +119,7 @@ exports.createOrder = async (req, res, next) => {
 
       if (advancePaid > totalAmount) throw Object.assign(new Error('Advance payment cannot exceed the order total.'), { statusCode: 400 });
 
-      const orderNumber = await getNextSequence('orderNumber');
+      const orderNumber = await getNextSequence('orderNumber', session);
 
       const [order] = await Order.create([{
         customer: customer._id,
