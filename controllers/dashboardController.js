@@ -31,11 +31,9 @@ exports.getDashboard = async (req, res, next) => {
 
     const todaySales = sum(todayOrders, 'totalAmount');
     const todayNewDues = sum(todayOrders, 'dueAmount');
-    const totalOrderDues = allOrders
-      .filter((o) => Number(o.dueAmount) > 0)
-      .reduce((total, o) => total + Number(o.dueAmount || 0), 0);
     const totalCustomerLedgerDues = sum(customersWithBalance, 'balance');
-    const totalPendingDues = totalOrderDues + totalCustomerLedgerDues;
+    // Customers khata (ledger) already includes all orders and payments, so use customer ledger dues directly
+    const totalPendingDues = totalCustomerLedgerDues;
 
     const totalPartyPayable = sum(parties, 'balance');
 
