@@ -57,8 +57,10 @@ exports.createOrder = async (req, res, next) => {
   try {
     const quantity = Number(req.body.quantity);
     const advancePaid = Number(req.body.advancePaid || 0);
+    const discount = Number(req.body.discount || 0);
 
     if (!Number.isFinite(advancePaid) || advancePaid < 0) return res.status(400).json({ message: 'Advance payment cannot be negative.' });
+    if (!Number.isFinite(discount) || discount < 0) return res.status(400).json({ message: 'Discount cannot be negative.' });
     if (!req.body.deliveryDate || Number.isNaN(new Date(req.body.deliveryDate).getTime())) return res.status(400).json({ message: 'A valid delivery date is required.' });
 
     let result;
@@ -106,7 +108,7 @@ exports.createOrder = async (req, res, next) => {
 
       if (items.length === 0) throw Object.assign(new Error('At least one item is required.'), { statusCode: 400 });
 
-      let totalAmount = 0;
+      let subtotal = 0;
       items.forEach((item, idx) => {
         const qty = Number(item.quantity);
         const price = Number(item.price) || 0;
@@ -114,8 +116,11 @@ exports.createOrder = async (req, res, next) => {
         if (!Number.isFinite(qty) || qty < 1) throw Object.assign(new Error(`Item ${idx + 1}: Quantity must be at least 1.`), { statusCode: 400 });
         item.quantity = qty;
         item.price = price;
-        totalAmount += price * qty;
+        subtotal += price * qty;
       });
+
+      if (discount > subtotal) throw Object.assign(new Error('Discount cannot exceed the items subtotal.'), { statusCode: 400 });
+      const totalAmount = Math.max(0, subtotal - discount);
 
       if (advancePaid > totalAmount) throw Object.assign(new Error('Advance payment cannot exceed the order total.'), { statusCode: 400 });
 
@@ -125,6 +130,7 @@ exports.createOrder = async (req, res, next) => {
         customer: customer._id,
         items,
         totalAmount,
+        discount,
         advancePaid,
         dueAmount: totalAmount,
         deliveryDate: new Date(req.body.deliveryDate),

@@ -14,6 +14,7 @@ const orderSchema = new mongoose.Schema(
       price: { type: Number, default: 0, min: 0 }
     }],
     totalAmount: { type: Number, required: true, min: 0 },
+    discount: { type: Number, default: 0, min: 0 },
     advancePaid: { type: Number, default: 0, min: 0 },
     dueAmount: { type: Number, required: true, min: 0 },
     orderDate: { type: Date, default: Date.now },
